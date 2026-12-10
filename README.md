@@ -50,6 +50,63 @@ A structured, hands-on learning journey focused on Java Backend Development, Age
 
 An exploratory data analysis project using a fictional employee dataset, covering data cleaning, missing value treatment, feature engineering, statistical analysis, data visualization and correlation analysis.
 
+
+## Day 2 — REST API Development and ML Preprocessing
+
+### Java Backend
+- HTTP methods and status codes
+- REST API architecture and JSON
+- RestController and RequestMapping
+- RequestBody, PathVariable and RequestParam
+- ResponseEntity
+- In-memory task management API
+
+#### Implemented Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/tasks | Retrieve all tasks |
+| POST | /api/tasks | Create a task |
+| GET | /api/tasks/{id} | Retrieve task by ID |
+| GET | /api/tasks/count | Count tasks |
+| GET | /api/tasks/completed | Retrieve completed tasks |
+| GET | /api/tasks/incomplete | Retrieve incomplete tasks |
+| GET | /api/tasks/search?title=Java | Search tasks |
+
+### Machine Learning
+- Supervised and unsupervised learning
+- Classification and regression fundamentals
+- Train-test split
+- Mean and median imputation
+- One-hot encoding
+- StandardScaler and MinMaxScaler
+- Data leakage prevention
+- Overfitting and underfitting
+- Exporting preprocessed datasets
+
+### Practical Implementations
+- Task Management REST API
+- Employee dataset preprocessing
+- Customer purchase dataset preprocessing
+- Independent Java and ML assignments
+
+### Assessment
+- Java REST API quiz: 5/5
+- ML preprocessing assignment: 8.25/10 before corrections
+- ML theoretical assessment: 12/15
+- Final REST API testing
+- Revision of incorrect ML assessment questions
+
+### Roadmap Update
+- Revised to 20 additional learning days
+- Daily commitment: 4–5 hours
+- Java Backend: 30%
+- Machine Learning and Deep Learning: 35%
+- Agentic AI: 35%
+- DSA removed from Day 2 onward
+- Three mini-projects and one integrated capstone
+
+
 ## Learning Approach
 
 Theory → Hands-on Practice → Assignments → Projects → Revision → GitHub Commit

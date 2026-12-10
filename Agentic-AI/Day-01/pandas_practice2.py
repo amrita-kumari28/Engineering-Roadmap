@@ -74,3 +74,17 @@ print(df.sort_values(
     ascending=[True, False]
 ))
 print(df.nlargest(3, "Java"))
+
+print("\n")
+print("Grouping and aggregation")
+print(df.groupby("Department")["Java"].mean())
+print(df.groupby("Department")["Java"].agg(
+    ["mean", "min", "max", "count"]
+))
+print(df.groupby("Department")[
+    ["Java", "Python", "SQL"]
+].mean())
+
+print("\n")
+print("Counting values")
+print(df["Department"].value_counts())
