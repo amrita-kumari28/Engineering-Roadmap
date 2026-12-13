@@ -149,7 +149,12 @@ public class TaskService {
     // 10. Delete task
     public boolean deleteTask(Long id) {
 
-        return repository.deleteById(id);
+        Optional<Task> task=repository.findById(id);
+        if(task.isEmpty()){
+            return false;
+        }
+        repository.delete(task.get());
+        return true;
     }
 
     // Helper method
