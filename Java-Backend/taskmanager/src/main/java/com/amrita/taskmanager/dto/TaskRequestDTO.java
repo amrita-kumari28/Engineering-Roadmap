@@ -1,5 +1,19 @@
 package com.amrita.taskmanager.dto;
 
-public record TaskRequestDTO( String title,String description,boolean completed){
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-}
+public record TaskRequestDTO(
+
+    @NotBlank(message = "Title is required")
+    String title,
+
+    @Size(
+        max = 255,
+        message = "Description cannot exceed 255 characters"
+    )
+    String description,
+
+    boolean completed
+
+) {}

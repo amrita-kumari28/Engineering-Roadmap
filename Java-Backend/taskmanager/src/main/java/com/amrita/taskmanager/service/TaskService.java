@@ -8,6 +8,7 @@ import com.amrita.taskmanager.dto.TaskResponseDTO;
 import com.amrita.taskmanager.dto.TaskStatsDTO;
 import com.amrita.taskmanager.mapper.TaskMapper;
 import com.amrita.taskmanager.dto.TaskStatsDTO;
+import com.amrita.taskmanager.exception.TaskNotFoundException;
 
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -46,14 +47,10 @@ public class TaskService {
     }
 
     // 3. Get task by ID
-    public Optional<TaskResponseDTO> getTaskById(Long id) {
-        Optional<Task> task = repository.findById(id);
-        if (task.isPresent()) {
-            return Optional.of(mapper.toDTO(task.get()));
-        }
-        return Optional.empty();
-        //return repository.findById(id).map(mapper::toDTO);
-    }
+    public TaskResponseDTO getTaskById(Long id) {
+    Task task = findTaskOrThrow(id);
+    return mapper.toDTO(task);
+}
 
     // 4. Count tasks
     public long getCount() {
@@ -94,68 +91,35 @@ public class TaskService {
     // 7. Search tasks
     public List<TaskResponseDTO> searchTasks(String title) {
 
-        List<TaskResponseDTO> result = new ArrayList<>();
+    List<Task> tasks =
+        repository.findByTitleContainingIgnoreCase(title);
 
-        for (Task task : repository.findAll()) {
-
-            if (task.getTitle() != null &&
-                task.getTitle().toLowerCase(Locale.ROOT)
-                    .contains(title.toLowerCase(Locale.ROOT))) {
-
-                result.add(mapper.toDTO(task));
-            }
-        }
-
-        return result;
-    }
+    return toDTOList(tasks);
+}
 
     // 8. Update task
-    public Optional<TaskResponseDTO> updateTask(
-            Long id, TaskRequestDTO dto) {
+    public TaskResponseDTO updateTask(
+        Long id, TaskRequestDTO request) {
 
-        Optional<Task> existingTask = repository.findById(id);
+    Task task = findTaskOrThrow(id);
+    mapper.updateModel(task, request);
 
-        if (existingTask.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Task task = existingTask.get();
-
-        mapper.updateModel(task, dto);
-
-        Task updatedTask = repository.save(task);
-
-        return Optional.of(mapper.toDTO(updatedTask));
-    }
+    return mapper.toDTO(repository.save(task));
+}
 
     // 9. Mark task as completed
-    public Optional<TaskResponseDTO> completeTask(Long id) {
+    public TaskResponseDTO completeTask(Long id) {
+    Task task = findTaskOrThrow(id);
+    task.setCompleted(true);
 
-        Optional<Task> existingTask = repository.findById(id);
-
-        if (existingTask.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Task task = existingTask.get();
-
-        task.setCompleted(true);
-
-        Task updatedTask = repository.save(task);
-
-        return Optional.of(mapper.toDTO(updatedTask));
-    }
+    return mapper.toDTO(repository.save(task));
+}
 
     // 10. Delete task
-    public boolean deleteTask(Long id) {
-
-        Optional<Task> task=repository.findById(id);
-        if(task.isEmpty()){
-            return false;
-        }
-        repository.delete(task.get());
-        return true;
-    }
+    public void deleteTask(Long id) {
+    Task task = findTaskOrThrow(id);
+    repository.delete(task);
+}
 
     // Helper method
     private List<TaskResponseDTO> toDTOList(List<Task> tasks) {
@@ -170,22 +134,37 @@ public class TaskService {
     }
 
     //get tasks stats
-    public TaskStatsDTO getTaskStats(){
-        List<Task> tasks=repository.findAll(); // find all records
-        long totalTasks=tasks.size();
-        long completedTasks=0;
-        for(Task task:tasks){
-            if(task.isCompleted()){
-                completedTasks++;
-            }
-        }
-        long incompleteTasks= totalTasks-completedTasks;
-        double completePercentage=0.0;
-        if(totalTasks!=0){
-            completePercentage=((double)completedTasks/totalTasks)*100;
-        }
-        return new TaskStatsDTO(totalTasks,completedTasks,incompleteTasks,completePercentage);
-    }
+    public TaskStatsDTO getTaskStats() {
+
+    long totalTasks = repository.count();
+
+    long completedTasks =
+        repository.countCompletedTasks();
+
+    long incompleteTasks =
+        totalTasks - completedTasks;
+
+    double completionPercentage = totalTasks == 0
+        ? 0.0
+        : (double) completedTasks / totalTasks * 100;
+
+    return new TaskStatsDTO(
+        totalTasks,
+        completedTasks,
+        incompleteTasks,
+        completionPercentage
+    );
+}
+public List<TaskResponseDTO> searchTasksNative(String title) {
+
+    return toDTOList(
+        repository.searchTitleNative(title)
+    );
+}
+private Task findTaskOrThrow(Long id) {
+    return repository.findById(id)
+        .orElseThrow(() -> new TaskNotFoundException(id));
+}
 }
 
 
