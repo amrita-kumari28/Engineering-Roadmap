@@ -3,11 +3,31 @@ package com.amrita.taskmanager.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.FetchType;
 
 @Entity
-@Table(name="tasks")
+@Table(
+    name = "tasks",
+    indexes = {
+        @Index(
+            name = "idx_tasks_user_id",
+            columnList = "user_id"
+        ),
+        @Index(
+            name = "idx_tasks_category_id",
+            columnList = "category_id"
+        ),
+        @Index(
+            name = "idx_tasks_user_completed",
+            columnList = "user_id, completed"
+        )
+    }
+)
 public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -59,4 +79,29 @@ public class Task {
         this.completed=completed;
     }
 
+    //user task relationship
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    //category task relationship
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    public User getUser(){
+        return user;
+    }
+
+    public void setUser(User user){
+        this.user=user;
+    }
+
+    public Category getCategory(){
+        return category;
+    }
+
+    public void setCategory(Category category){
+        this.category=category;
+    }
 }
